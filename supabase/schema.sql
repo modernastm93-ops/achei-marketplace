@@ -7,7 +7,6 @@ create extension if not exists pgcrypto;
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null default '',
-  whatsapp text not null default '',
   city text not null default 'Santarém, PA',
   avatar_url text,
   created_at timestamptz not null default now(),
@@ -64,7 +63,6 @@ begin
   values (
     new.id,
     coalesce(new.raw_user_meta_data ->> 'display_name', ''),
-    coalesce(new.raw_user_meta_data ->> 'whatsapp', ''),
     coalesce(new.raw_user_meta_data ->> 'city', 'Santarém, PA')
   )
   on conflict (id) do nothing;
@@ -102,8 +100,8 @@ alter table public.listing_images enable row level security;
 alter table public.favorites enable row level security;
 
 drop policy if exists "Public profiles are viewable" on public.profiles;
-create policy "Public profiles are viewable"
-on public.profiles for select to anon, authenticated using (true);
+create policy "Users view own profile"
+on public.profiles for select to authenticated using (auth.uid() = id);
 
 drop policy if exists "Users insert own profile" on public.profiles;
 create policy "Users insert own profile"
