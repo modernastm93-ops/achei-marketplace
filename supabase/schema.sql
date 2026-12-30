@@ -66,6 +66,7 @@ begin
   values (
     new.id,
     coalesce(new.raw_user_meta_data ->> 'display_name', ''),
+    coalesce(new.raw_user_meta_data ->> 'whatsapp', ''),
     coalesce(new.raw_user_meta_data ->> 'city', 'Santarém, PA')
   )
   on conflict (id) do nothing;
